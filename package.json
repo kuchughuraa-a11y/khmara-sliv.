@@ -1,0 +1,1 @@
+{"name":"khmara-sliv","private":true,"type":"module","scripts":{"build":"echo Ready"},"dependencies":{"@netlify/blobs":"^9.0.0"}}

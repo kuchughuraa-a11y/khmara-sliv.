@@ -1,0 +1,59 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Хмара слів — Скарбничка</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#49306e 0%,#24163e 47%,#100b24 100%);font-family:Georgia,serif;color:#ffe9b3;overflow:hidden}.stars{position:fixed;inset:0;opacity:.4;pointer-events:none;background-image:radial-gradient(#fff8d9 1px,transparent 1px),radial-gradient(#f7d07a 1px,transparent 1px);background-size:83px 91px,137px 113px;background-position:0 0,40px 50px}.page{position:relative;min-height:100vh;padding:4vh 5vw;display:flex;flex-direction:column;align-items:center;text-align:center}.eyebrow{font:700 clamp(11px,1.1vw,17px) Arial,sans-serif;letter-spacing:.25em;color:#e9c67c}.title{font-size:clamp(30px,4.2vw,72px);margin:1.2vh 0 0;text-shadow:0 4px 26px #a56ad888}.subtitle{font:clamp(14px,1.4vw,23px) Arial,sans-serif;color:#d9c8ec;margin:1.3vh 0 3vh}.cloud{flex:1;min-height:0;width:100%;position:relative;overflow:hidden;isolation:isolate}.word{position:absolute;display:inline-block;white-space:nowrap;max-width:85%;overflow:hidden;text-overflow:ellipsis;line-height:1.25;font-weight:700;transform:translate(-50%,-50%);text-shadow:0 0 10px currentColor,0 0 28px currentColor,0 0 54px #e8b7ff;filter:drop-shadow(0 0 9px currentColor);animation:appear 1.1s cubic-bezier(.2,1.4,.3,1) both;z-index:2}.word-inner{display:block;animation:float var(--dur,8s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}.word:nth-child(5n+1){color:#ffe4a1}.word:nth-child(5n+2){color:#e5b7ff}.word:nth-child(5n+3){color:#a6dfff}.word:nth-child(5n+4){color:#ffbcd7}.word:nth-child(5n){color:#c5f0d3}.spark{position:absolute;width:var(--size);height:var(--size);left:var(--x);top:var(--y);background:#fff8dd;border-radius:50%;box-shadow:0 0 8px 2px #fff8c9,0 0 25px 5px #b7a2ff;animation:twinkle var(--speed) ease-in-out infinite alternate;animation-delay:var(--delay);pointer-events:none}.spark.cross:before,.spark.cross:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff5c8;border-radius:99px}.spark.cross:before{width:2px;height:calc(var(--size) * 6)}.spark.cross:after{height:2px;width:calc(var(--size) * 6)}.glow{position:fixed;border-radius:50%;width:40vw;height:40vw;filter:blur(80px);background:#8a4ce333;pointer-events:none;animation:aurora 12s ease-in-out infinite alternate}.glow.two{right:-14vw;bottom:-22vw;background:#3388d833;animation-delay:-6s}.stars{animation:starfield 16s linear infinite alternate;opacity:.8!important}
+.empty{font:clamp(19px,2vw,32px) Arial,sans-serif;color:#d7c3e8;align-self:center}.footer{font:14px Arial,sans-serif;color:#bca9d0;padding:12px}.newest{filter:drop-shadow(0 0 16px #ffe8bbaa)}@keyframes appear{from{opacity:0;transform:translate(-50%,-50%) scale(.15)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes float{from{transform:translate(-9px,10px) rotate(-3deg)}to{transform:translate(11px,-13px) rotate(3deg)}}@keyframes twinkle{from{opacity:.12;transform:scale(.45)}to{opacity:1;transform:scale(1.45)}}@keyframes starfield{to{background-position:100px -80px,-60px 120px}}@keyframes aurora{to{transform:translate(20vw,12vh) scale(1.3)}}@media(max-width:700px){.page{padding:4vh 3vw}.cloud{gap:8px}.footer{font-size:11px}}</style></head><body><div class="stars"></div><div class="glow"></div><div class="glow two"></div><div id="sparkles" style="position:fixed;inset:0;pointer-events:none;overflow:hidden"></div><main class="page"><div class="eyebrow">✦ МАГІЯ СПІЛЬНИХ СЛІВ ✦</div><h1 class="title">Хмара слів наших колег</h1><p class="subtitle">Одне слово — безліч вражень ✨</p><div class="cloud" id="cloud"><div class="empty">Очікуємо на перші слова колег…</div></div><div class="footer" id="status">Слова оновлюються автоматично</div></main><script>
+const cloud=document.getElementById('cloud'),status=document.getElementById('status');
+const sparkles=document.getElementById('sparkles');
+for(let i=0;i<95;i++){const e=document.createElement('i');e.className='spark'+(i%6===0?' cross':'');e.style.cssText=`--x:${Math.random()*100}%;--y:${Math.random()*100}%;--size:${1.5+Math.random()*3.5}px;--speed:${1+Math.random()*3}s;--delay:${-Math.random()*5}s`;sparkles.appendChild(e)}
+let entriesCache=[],lastSignature='';
+function hash(t){let n=2166136261;for(const c of t){n=Math.imul(n^c.charCodeAt(0),16777619)}return n>>>0}
+function layout(entries){
+  cloud.querySelectorAll('.word').forEach(n=>n.remove());
+  const w=cloud.clientWidth,h=cloud.clientHeight;
+  const positions=[];
+  const max=entries.length;
+  const base=Math.min(78,Math.max(29,Math.min(w/7,h/4.5)*(max>22?.62:max>12?.78:1)));
+  entries.forEach((entry,i)=>{
+    const word=String(entry.word||'').trim().slice(0,45);
+    if(!word)return;
+    const seed=hash(entry.id||word+i);
+    const size=Math.max(19,base*(.8+(seed%35)/100));
+    const approxWidth=Math.min(w*.82,word.length*size*.57+20);
+    const approxHeight=size*1.65;
+    let best=null,bestPenalty=Infinity;
+    for(let attempt=0;attempt<220;attempt++){
+      const x=approxWidth/2+10+Math.random()*Math.max(0,w-approxWidth-20);
+      const y=approxHeight/2+12+Math.random()*Math.max(0,h-approxHeight-24);
+      let penalty=0;
+      for(const q of positions){
+        const dx=Math.max(0,(approxWidth+q.width)/2+14-Math.abs(x-q.x));
+        const dy=Math.max(0,(approxHeight+q.height)/2+12-Math.abs(y-q.y));
+        penalty+=dx*dy;
+      }
+      if(penalty<bestPenalty){best={x,y};bestPenalty=penalty}
+      if(penalty===0)break;
+    }
+    const el=document.createElement('span');el.className='word';el.style.left=`${best.x/w*100}%`;el.style.top=`${best.y/h*100}%`;
+    el.style.fontSize=size+'px';el.style.animationDelay=Math.min(i*.07,1)+'s';
+    const inner=document.createElement('span');inner.className='word-inner';inner.textContent=word;
+    inner.style.setProperty('--dur',(6+(seed%60)/10)+'s');
+    inner.style.setProperty('--delay',(-(seed%70)/10)+'s');
+    el.appendChild(inner);cloud.appendChild(el);
+    positions.push({...best,width:approxWidth,height:approxHeight});
+  });
+}
+let resizeWait;
+addEventListener('resize',()=>{clearTimeout(resizeWait);resizeWait=setTimeout(()=>layout(entriesCache),250)});
+async function update(){
+ try{
+  const res=await fetch('/.netlify/functions/words',{cache:'no-store'});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const data=await res.json(),entries=data.entries||[];
+  if(!entries.length){status.textContent='Очікуємо на відповіді';return}
+  cloud.querySelector('.empty')?.remove();
+  const signature=entries.map(e=>e.id+':'+e.word).join('|');
+  if(signature!==lastSignature){entriesCache=entries;lastSignature=signature;layout(entries)}
+  status.textContent=`Отримано слів: ${entries.length} · Оновлення кожні 3 секунди`;
+ }catch(e){status.textContent='Очікування з’єднання…'}
+}
+update();setInterval(update,3000);
+</script></body></html>
